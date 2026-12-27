@@ -1,1 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MALAZ | مَلاذ</title>
+<style>
+:root{--bg:#f6f2ec;--card:#faf8f4;--sand:#ece5da;--dark:#191614;--ink:#1c1917;--muted:#696057;--acc:#8f6f4c;--olive:#303a2e;--line:rgba(28,25,23,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.6}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:1.4rem;font-weight:700}
+.btn{background:var(--olive);color:#fff;padding:10px 20px;border-radius:6px;border:none;cursor:pointer;font-size:.95rem}
+.cart-btn{background:none;border:1px solid var(--ink);padding:7px 14px;border-radius:99px;cursor:pointer}
+.hero{padding:40px 20px;text-align:center;max-width:720px;margin:auto}
+.hero h1{font-family:Georgia,serif;font-size:2rem;margin:12px 0;font-weight:400}
+.hero p{color:var(--muted);margin-bottom:20px}
+.wrap{max-width:1100px;margin:auto;padding:20px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.fbtn{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:none;cursor:pointer}
+.fbtn.on{background:var(--olive);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.art{height:200px;background:var(--sand);border-radius:999px 999px 8px 8px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:var(--muted);margin-bottom:12px}
+.sizes{display:flex;gap:6px;margin:10px 0}
+.sbtn{padding:4px 9px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer;font-size:.8rem}
+.sbtn.on{background:var(--ink);color:#fff}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;justify-content:flex-end;z-index:50}
+.drawer.on{display:flex}
+.box{width:340px;max-width:90vw;background:var(--card);height:100%;padding:20px;display:flex;flex-direction:column}
+.items{flex:1;overflow:auto;margin:12px 0}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+input{width:100%;padding:9px;margin-bottom:8px;border:1px solid var(--line);border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MALAZ | مَلاذ</div>
+  <button class="cart-btn" onclick="openCart(1)">السلة (<span id="cnt">0</span>)</button>
+</header>
 
+<section class="hero">
+  <h1>بساطة تمنحك مساحة للسكينة في تفاصيل يومك.</h1>
+  <p>قطع يومية من خامات طبيعية مريحة وقصّات واسعة بألوان هادئة.</p>
+  <a href="#shop"><button class="btn">تصفح التشكيلة</button></a>
+</section>
+
+<section class="wrap" id="shop">
+  <div class="filters">
+    <button class="fbtn on" onclick="setCat('all',this)">الكل</button>
+    <button class="fbtn" onclick="setCat('tops',this)">علويّات</button>
+    <button class="fbtn" onclick="setCat('pants',this)">بناطيل</button>
+    <button class="fbtn" onclick="setCat('outer',this)">عبايات</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)openCart(0)">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between"><b>سلة التسوق</b><button onclick="openCart(0)">✕</button></div>
+    <div class="items" id="items"></div>
+    <input id="cname" placeholder="الاسم الكامل">
+    <input id="caddr" placeholder="العنوان / المنطقة">
+    <div style="display:flex;justify-content:space-between;margin:8px 0"><b>الإجمالي</b><b id="tot">0 ج.م</b></div>
+    <button class="btn" style="width:100%" onclick="sendWA()">إرسال الطلب عبر واتساب</button>
+  </div>
+</div>
+
+<script>
+const PHONE='201000000000';
+const DATA=[
+  {id:1,t:'قميص كتان واسع',d:'خامة طبيعية باردة وقصة مريحة',c:'tops',p:950,bg:'#dfd5c7'},
+  {id:2,t:'بنطلون بقصة مستقيمة',d:'خصر مريح وانسيابية يومية',c:'pants',p:1150,bg:'#cfc4b4'},
+  {id:3,t:'عباية استوديو رملية',d:'تصميم بسيط بكتف ساقط',c:'outer',p:1650,bg:'#e5dccf'},
+  {id:4,t:'تونيك قطني طويل',d:'قطن ناعم يناسب التنسيق اليومي',c:'tops',p:890,bg:'#d6ccc0'}
+];
+let cat='all',sz={1:'M',2:'M',3:'M',4:'M'},cart=[];
+
+function draw(){
+  const list=cat==='all'?DATA:DATA.filter(x=>x.c===cat);
+  document.getElementById('grid').innerHTML=list.map(x=>`
+    <div class="card">
+      <div class="art" style="background:${x.bg}">MALAZ</div>
+      <h3>${x.t}</h3>
+      <p style="font-size:.85rem;color:var(--muted)">${x.d}</p>
+      <div class="sizes">${['S','M','L','XL'].map(s=>`<button class="sbtn ${sz[x.id]===s?'on':''}" onclick="sz[${x.id}]='${s}';draw()">${s}</button>`).join('')}</div>
+      <div class="foot"><b>${x.p} ج.م</b><button class="btn" style="padding:7px 14px;font-size:.85rem" onclick="add(${x.id})">أضف للسلة</button></div>
+    </div>`).join('');
+}
+function setCat(c,el){cat=c;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');draw();}
+function add(id){
+  const p=DATA.find(x=>x.id===id),s=sz[id],f=cart.find(i=>i.id===id&&i.s===s);
+  if(f)f.q++;else cart.push({id,t:p.t,p:p.p,s,q:1});
+  drawCart();openCart(1);
+}
+function drawCart(){
+  document.getElementById('cnt').textContent=cart.reduce((a,b)=>a+b.q,0);
+  document.getElementById('tot').textContent=cart.reduce((a,b)=>a+b.p*b.q,0)+' ج.م';
+  document.getElementById('items').innerHTML=cart.length?cart.map((i,k)=>`<div class="row"><span>${i.t} (${i.s}) × ${i.q}</span><button onclick="cart.splice(${k},1);drawCart()">حذف</button></div>`).join(''):'السلة فارغة';
+}
+function openCart(v){document.getElementById('drawer').classList.toggle('on',!!v);}
+function sendWA(){
+  if(!cart.length)return alert('السلة فارغة');
+  const n=document.getElementById('cname').value.trim(),a=document.getElementById('caddr').value.trim();
+  if(!n||!a)return alert('أدخل الاسم والعنوان');
+  const txt=['طلب من MALAZ','الاسم: '+n,'العنوان: '+a,...cart.map(i=>`- ${i.t} (${i.s}) ×${i.q}`),'الإجمالي: '+document.getElementById('tot').textContent].join('\n');
+  window.open('https://wa.me');
+}
+draw();drawCart();
+</script>
+</body>
+</html>
